@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- PWA / App Support Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="৳ Cash Calc">
+    <meta name="apple-mobile-web-app-title" content="৳ Cash Calc">
+    <meta name="theme-color" content="#1e5fcf">
+    <meta name="msapplication-navbutton-color" content="#1e5fcf">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>৳ CASH CALCULATOR</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #d1d8e0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            margin: 0;
+            padding: 5px;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 350px;
+            background-color: #1e5fcf;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            box-sizing: border-box;
+            margin-top: 10px;
+        }
+
+        .title {
+            color: white;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        /* Grand Total Box */
+        .total-box {
+            background-color: white;
+            border-radius: 15px;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            text-align: right;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .total-label {
+            color: #4b6584;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .grand-total {
+            color: #1e5fcf;
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        /* Calculator Rows */
+        .calc-row {
+            display: grid;
+            grid-template-columns: 75px 20px 1fr 60px;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .note-btn {
+            background-color: #00c2ff;
+            color: white;
+            padding: 6px 0;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 0 3px 0 #0099cc;
+        }
+
+        .multiplier {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .input-box {
+            background-color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 16px;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+            color: #2d3436;
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .row-total {
+            color: white;
+            font-weight: bold;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        /* Clear All Button */
+        .clear-btn {
+            width: 100%;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #ee5253;
+            transition: 0.1s;
+        }
+
+        .clear-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #ee5253;
+        }
+
+        /* Remove arrows from input number */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <div class="title">৳ CASH CALCULATOR</div>
+
+    <div class="total-box">
+        <div class="total-label">মোট টাকা (Grand Total)</div>
+        <div class="grand-total">৳ <span id="grandTotal">0</span></div>
+    </div>
+
+    <div id="calculatorRows">
+        <!-- Rows injected via JS -->
+    </div>
+
+    <button class="clear-btn" onclick="resetAll()">সব মুছুন (CLEAR ALL)</button>
+</div>
+
+<script>
+    const denominations = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
+    const rowsContainer = document.getElementById('calculatorRows');
+
+    denominations.forEach(val => {
+        const row = document.createElement('div');
+        row.className = 'calc-row';
+        row.innerHTML = `
+            <div class="note-btn">৳ ${val}</div>
+            <div class="multiplier">×</div>
+            <input type="number" class="input-box" id="input-${val}" placeholder="0" min="0" oninput="calculate()">
+            <div class="row-total" id="sub-${val}">0</div>
+        `;
+        rowsContainer.appendChild(row);
+    });
+
+    function calculate() {
+        let total = 0;
+        denominations.forEach(val => {
+            const qty = parseFloat(document.getElementById(`input-${val}`).value) || 0;
+            const sub = qty * val;
+            document.getElementById(`sub-${val}`).innerText = sub.toLocaleString('en-IN');
+            total += sub;
+        });
+        document.getElementById('grandTotal').innerText = total.toLocaleString('en-IN');
+    }
+
+    function resetAll() {
+        if(confirm("আপনি কি সব সংখ্যা মুছে ফেলতে চান?")) {
+            denominations.forEach(val => {
+                document.getElementById(`input-${val}`).value = '';
+            });
+            calculate();
+        }
+    }
+</script>
+
+</body>
+</html>
